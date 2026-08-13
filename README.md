@@ -8,6 +8,7 @@ A collection of [Claude Code](https://claude.ai/code) skills for academic resear
 - `Skills/review-paper.md`: Full referee-style paper review command.
 - `Skills/review-paper-light.md`: Fast 2-agent paper check.
 - `Skills/review-paper-code.md`: Paper-code reproducibility and alignment review.
+- `.claude/skills/isometric-explainer/`: Third-party Claude Code project skill (see below).
 - `Skills/review-pap.md`: Pre-analysis plan review command.
 - `Skills/review-grant.md`: Grant proposal review command.
 
@@ -249,6 +250,19 @@ Saves a consolidated report to `GRANT_PROPOSAL_REVIEW_[YYYY-MM-DD].md` in the cu
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) with access to the `general-purpose` subagent.
 - A proposal in a readable format such as `.md`, `.txt`, or `.tex`. The skill can also attempt to work with `.pdf` and `.docx`, while noting accessibility limitations if needed.
+
+### `isometric-explainer` — Isometric Explorable Explainers (third-party)
+
+Installed from [LaurentiuGabriel/learnscape](https://github.com/LaurentiuGabriel/learnscape) (MIT license) as a project skill at `.claude/skills/isometric-explainer/`. Builds a dependency-free, self-narrating isometric explainer — a vehicle carries state through a simulated system, stopping station by station — as a single static HTML/Canvas/JS site with no build step.
+
+**Usage:**
+
+```text
+Build me an isometric explainer for [topic]
+/isometric-explainer
+```
+
+This skill is unrelated to research review; it ships here because it was installed into this repository as a project skill. See its `SKILL.md` and `references/` for details, and the upstream repo for updates.
 
 ## License
 
