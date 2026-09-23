@@ -9,6 +9,7 @@ A collection of [Claude Code](https://claude.ai/code) skills for academic resear
 - `Skills/review-paper-light.md`: Fast 2-agent paper check.
 - `Skills/review-paper-code.md`: Paper-code reproducibility and alignment review.
 - `.claude/skills/isometric-explainer/`: Third-party Claude Code project skill (see below).
+- `.claude/skills/{gemini-api,gemini-interactions-api,bigquery-ai-ml,finding-google-skills,retrieving-developer-knowledge}/`: Curated Google Agent Skills (see below).
 - `Skills/review-pap.md`: Pre-analysis plan review command.
 - `Skills/review-grant.md`: Grant proposal review command.
 
@@ -263,6 +264,22 @@ Build me an isometric explainer for [topic]
 ```
 
 This skill is unrelated to research review; it ships here because it was installed into this repository as a project skill. See its `SKILL.md` and `references/` for details, and the upstream repo for updates.
+
+### Google Agent Skills — curated subset (third-party)
+
+Installed from [google/skills](https://github.com/google/skills) (Apache License 2.0, commit `3863d56`) as project skills under `.claude/skills/`. Each skill folder carries a copy of the upstream `LICENSE`. The upstream repo has about 156 skills, mostly for Google Cloud infrastructure. Only the ones useful for research workflows were vendored here:
+
+| Skill | Use it for |
+|---|---|
+| `gemini-api` | Calling Gemini on Vertex AI / Agent Platform with the Gen AI SDK: multimodal input, structured output, embeddings, batch prediction, caching |
+| `gemini-interactions-api` | Stateful multi-turn Gemini sessions, background execution, and function calling |
+| `bigquery-ai-ml` | In-SQL AI and ML in BigQuery: `AI.GENERATE`, classification, forecasting, vector search, causal effect, and contribution analysis |
+| `finding-google-skills` | Finding and loading any other Google skill on demand from the remote catalog, so the rest of the library does not need to be vendored |
+| `retrieving-developer-knowledge` | Searching official Google developer docs (Cloud, Gemini, Android, Firebase, etc.) |
+
+The Gemini and BigQuery skills need Google Cloud credentials with the relevant APIs enabled.
+
+To install the full library or other skills, use `npx skills add google/skills` and pick from the list, or ask Claude to use `finding-google-skills`.
 
 ## License
 
