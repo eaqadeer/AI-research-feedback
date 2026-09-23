@@ -9,6 +9,7 @@ A collection of [Claude Code](https://claude.ai/code) skills for academic resear
 - `Skills/review-paper-light.md`: Fast 2-agent paper check.
 - `Skills/review-paper-code.md`: Paper-code reproducibility and alignment review.
 - `.claude/skills/isometric-explainer/`: Third-party Claude Code project skill (see below).
+- `.claude/skills/office-files/`: Safe editing of existing Word, Excel, and PowerPoint files (see below).
 - `Skills/review-pap.md`: Pre-analysis plan review command.
 - `Skills/review-grant.md`: Grant proposal review command.
 
@@ -263,6 +264,32 @@ Build me an isometric explainer for [topic]
 ```
 
 This skill is unrelated to research review; it ships here because it was installed into this repository as a project skill. See its `SKILL.md` and `references/` for details, and the upstream repo for updates.
+
+### `office-files` — Edit Word, Excel, and PowerPoint Files Without Silent Corruption
+
+A project skill at `.claude/skills/office-files/`. Agents that edit existing Office files with `python-docx`, `openpyxl`, or `python-pptx` hit gaps in those APIs, fall back to editing raw OOXML, and save files that open fine but are wrong: formatting flattened, text left unchanged, charts pointing at nothing. This skill makes agents use the [Paper Office](https://github.com/paper-instruments) forks instead: [`paper-docx`](https://github.com/paper-instruments/paper-docx), [`paper-xlsx`](https://github.com/paper-instruments/paper-xlsx), and [`paper-pptx`](https://github.com/paper-instruments/paper-pptx) (MIT). The forks keep the same import names and add structure-aware edit APIs. Each added API either does exactly what it claims or raises a typed refusal and leaves the file unchanged.
+
+**What the skill enforces:** a dedicated venv with pinned versions and a doctor check; inspect the file first, then edit with the fork APIs; save with patch-save or preserve mode; verify with a diff and an integrity check. When a refusal is raised, stop and report it. Never work around it through raw XML or the legacy libraries.
+
+**Setup and verification:**
+
+```bash
+bash .claude/skills/office-files/scripts/setup_office_env.sh      # creates .venv-office
+source .venv-office/bin/activate
+python .claude/skills/office-files/scripts/office_check.py --doctor
+python .claude/skills/office-files/scripts/office_check.py original.pptx edited.pptx
+```
+
+**Head-to-head test** (paper-docx 0.2.0, paper-pptx 0.2.0 and paper-xlsx 0.2.1 against python-docx 1.2.0, python-pptx 1.0.2 and openpyxl 3.1.5, run on the same edits):
+
+| Edit | Legacy result | Paper result |
+|---|---|---|
+| docx: replace a word in a sentence that has a bold run | Bold lost (paragraph flattened) | Bold kept; only `document.xml` changed |
+| docx: replace `$100,000` where Word split it across 4 runs | 0 matches, silently unchanged | Replaced |
+| pptx: duplicate a slide containing a chart and a picture | Copy has 2 dangling `rId`s (broken chart and picture) | `slides.clone()`: chart deep-copied with its workbook, no dangling refs |
+| xlsx: change one input cell in a workbook with a chart, image and validation | 12 of 15 package parts rewritten | 2 of 15 parts changed, 13 byte-identical, recalc-on-open requested |
+
+**Caveats:** the forks are young (v0.2.x, 2026) and come from a single vendor. They can't be installed alongside the legacy libraries, and installing any package that depends on those libraries (for example `markitdown` or `pandas[excel]`) quietly puts the legacy code back. Keep the forks in their own venv and run the doctor. See the skill's `SKILL.md` for the full list.
 
 ## License
 
